@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kamus Pajak Digital — D3 Administrasi Pajak UNTIRTA 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════════ NAV ═══════════════════════════════ -->
+<nav id="nav">
+  <div id="nav-left">
+    <button id="menuBtn" aria-label="Menu"><span></span><span></span><span></span></button>
+    <div id="nav-brand">Kamus Pajak <em style="color:var(--gold-light);font-style:italic;">Digital</em><span>D3 Administrasi Pajak · UNTIRTA 2026</span></div>
+  </div>
+  <div id="nav-right" id="search-nav">
+    <input type="text" id="qsearch" placeholder="Cari istilah…" autocomplete="off" oninput="quickSearch(this.value)">
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════ SIDEBAR ═══════════════════════════ -->
+<div id="overlay" onclick="closeSB()"></div>
+<nav id="sidebar">
+  <div class="sb-label">Dashboard</div>
+  <div class="sb-link active" onclick="show('beranda',this)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>Beranda &amp; Coretax DJP
+  </div>
+  <hr class="sb-divider">
+  <div class="sb-label">PPh Orang Pribadi &amp; Pemotongan</div>
+  <div class="sb-link" onclick="show('pph-op',this)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>PPh Orang Pribadi
+  </div>
+  <div class="sb-link" onclick="show('pph-badan',this)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>PPh Badan
+  </div>
+  <div class="sb-link" onclick="show('pph21',this)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>PPh Pasal 21 &amp; 26
+  </div>
+  <div class="sb-link" onclick="show('pph22',this)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>PPh Pasal 22
+  </div>
+  <div class="sb-link" onclick="show('pph23',this)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>PPh Pasal 23
+  </div>
+  <div class="sb-link" onclick="show('pph24',this)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>PPh Pasal 24 &amp; 25
+  </div>
+  <div class="sb-link" onclick="show('pph4a2',this)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>PPh Pasal 4 Ayat 2
+  </div>
+  <div class="sb-link" onclick="show('pph15',this)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="3,11 22,2 13,21 11,13"/></svg>PPh Pasal 15
+  </div>
+  <hr class="sb-divider">
+  <div class="sb-label">Ketentuan &amp; Pajak Tak Langsung</div>
+  <div class="sb-link" onclick="show('kup',this)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>KUP
+  </div>
+  <div class="sb-link" onclick="show('ppn',this)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>PPN &amp; PPnBM
+  </div>
+  <hr class="sb-divider">
+  <div class="sb-label">Akuntansi &amp; Internasional</div>
+  <div class="sb-link" onclick="show('akuntansi',this)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Akuntansi Pajak
+  </div>
+  <div class="sb-link" onclick="show('intl',this)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Pajak Internasional
+  </div>
+  <div class="sb-link" onclick="show('daerah',this)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Pajak Daerah
+  </div>
+  <div class="sb-link" onclick="show('pbb',this)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>PBB, BPHTB &amp; Bea Meterai
+  </div>
+  <hr class="sb-divider">
+  <div class="sb-label">Referensi</div>
+  <div class="sb-link" onclick="show('glosarium',this)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Glosarium Istilah A–Z
+  </div>
+  <div class="sb-footer">
+    Kamus Pajak Digital<br>D3 Administrasi Pajak<br>UNTIRTA — Edisi 2026
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════ CONTENT ═══════════════════════════ -->
+<div id="content">
+
+<!-- ══ BERANDA ══════════════════════════════════════════════════════════ -->
+<div class="section active" id="s-beranda">
+  <!-- COVER -->
+  <div class="page cover-page">
+    <div class="ctb"></div>
+    <div class="cinner">
+      <div class="cwm">KPD</div>
+      <div class="clabel">Referensi Komprehensif · Edisi 2026</div>
+      <div class="ctitle">Kamus Pajak<br><span>Digital</span><br>Indonesia</div>
+      <div class="csub">Panduan Terminologi, Regulasi, dan Mekanisme Perpajakan Indonesia — Disusun Sistematis untuk Masyarakat Umum, Mahasiswa, dan Praktisi Pajak</div>
+      <div class="crule"></div>
+      <div class="ctopics">
+        <div class="cti">PPh Orang Pribadi, Badan, dan Pemotongan/Pemungutan (Pasal 21, 22, 23, 24, 25)</div>
+        <div class="cti">PPh Pasal 4 Ayat 2 — Pajak Final termasuk UMKM, Properti, Konstruksi</div>
+        <div class="cti">PPh Pasal 15 — Pelayaran, Penerbangan, &amp; Asuransi Internasional</div>
+        <div class="cti">KUP — Hak &amp; Kewajiban WP, SKP, Sanksi, Keberatan &amp; Banding</div>
+        <div class="cti">PPN &amp; PPnBM — Mekanisme Pajak Pertambahan Nilai Terbaru</div>
+        <div class="cti">Akuntansi Pajak — Koreksi Fiskal, Deferred Tax, PSAK 46</div>
+        <div class="cti">Pajak Internasional — Transfer Pricing, BEPS, Tax Treaty</div>
+        <div class="cti">Pajak Daerah — UU HKPD, PBJT, PBB, BPHTB, Bea Meterai</div>
+        <div class="cti">Coretax DJP — Sistem Administrasi Perpajakan Generasi Baru 2026</div>
+        <div class="cti">Glosarium 65+ Istilah Teknis Perpajakan A–Z dengan Pencarian Real-Time</div>
+      </div>
+      <div class="cbottom">
+        <div class="cauthor">
+          <strong>Mahasiswa/i D3 Administrasi Pajak</strong>
+          Universitas Sultan Ageng Tirtayasa (UNTIRTA)<br>
+          Serang, Banten · Indonesia · 2026
+          <div class="ubadge">D3 ADM. PAJAK — UNTIRTA</div>
+        </div>
+        <div class="cyear">2026</div>
+      </div>
+    </div>
+    <div class="cbb"></div>
+    <div class="pn" style="color:rgba(245,240,232,.2)">— Halaman Sampul —</div>
+  </div>
+
+  <!-- STATS + CORETAX -->
+  <div class="page">
+    <div class="rh"><span>Kamus Pajak Digital · UNTIRTA 2026</span><span class="tr">Beranda &amp; Coretax DJP</span></div>
+    <div class="ey">Referensi Komprehensif Perpajakan Indonesia</div>
+    <h1 class="ct"><span class="cn">Pendahuluan</span>Kamus Pajak Digital</h1>
+    <div class="cir"></div>
+    <p class="lead">Panduan terminologi, regulasi, dan mekanisme perpajakan Indonesia yang disusun secara sistematis dan komprehensif untuk masyarakat umum, mahasiswa, dan praktisi pajak.</p>
+    <p>Seluruh konten disesuaikan dengan ketentuan terbaru <strong>UU HPP No. 7/2021</strong>, PP 20/2026 (perubahan atas PP 55/2022), PMK 172/2023, PER-2/PJ/2024, dan mekanisme operasional penuh sistem <strong>Coretax DJP Tahun 2026</strong>.</p>
+    <div class="sg">
+      <div class="sc2"><span class="sn">15</span><div class="slb">Materi Pajak Lengkap</div></div>
+      <div class="sc2"><span class="sn">11<sup>%</sup></span><div class="slb">Tarif PPN Umum 2025</div></div>
+      <div class="sc2"><span class="sn">65<sup>+</sup></span><div class="slb">Istilah Glosarium</div></div>
+    </div>
+    <h2 class="st">Coretax DJP — Sistem Administrasi Perpajakan Generasi Baru</h2>
+    <p>Coretax (Core Tax Administration System) adalah sistem administrasi perpajakan generasi baru DJP yang mengintegrasikan seluruh proses bisnis perpajakan dalam satu platform digital terpadu. Mencakup pendaftaran WP, pelaporan SPT, pembayaran pajak, pemeriksaan, hingga penagihan.</p>
+    <ul class="feat-list">
+      <li><div class="fdot"></div><div><div class="ft">Taxpayer Account Portal (TAP)</div><div class="fd">Portal terintegrasi bagi Wajib Pajak untuk mengakses seluruh layanan perpajakan secara mandiri — pelaporan SPT, pembayaran, riwayat transaksi, permohonan fasilitas, dan pemantauan status real-time.</div></div></li>
+      <li><div class="fdot"></div><div><div class="ft">Tax Deposit — Rekening Pajak Terpadu</div><div class="fd">Mekanisme baru yang memungkinkan WP melakukan setoran pajak dalam bentuk simpanan yang diaplikasikan otomatis untuk berbagai jenis kewajiban pajak sesuai jatuh tempo.</div></div></li>
+      <li><div class="fdot"></div><div><div class="ft">Single Identity — NIK sebagai NPWP</div><div class="fd">Integrasi penuh NIK sebagai NPWP bagi WP Orang Pribadi sesuai amanat UU HPP. Pemadanan data dilakukan melalui sistem Coretax yang terhubung langsung dengan database Dukcapil.</div></div></li>
+      <li><div class="fdot"></div><div><div class="ft">e-Faktur, e-Bupot &amp; e-SPT Terintegrasi</div><div class="fd">Seluruh kewajiban pelaporan elektronik dikonsolidasikan dalam satu sistem, menggantikan aplikasi-aplikasi terpisah yang sebelumnya membutuhkan instalasi dan pengelolaan berbeda.</div></div></li>
+      <li><div class="fdot"></div><div><div class="ft">Analitik Risiko &amp; Compliance Management</div><div class="fd">Modul analitik canggih untuk pemetaan profil risiko WP berbasis data, deteksi ketidakpatuhan algoritmik, dan perencanaan pemeriksaan pajak yang terarah.</div></div></li>
+    </ul>
+    <div class="hbox">
+      <div class="hbt">Akses Resmi Sistem Coretax DJP</div>
+      <p>Portal: <strong>coretaxdjp.pajak.go.id</strong>. Aktivasi akun dilakukan melalui DJP Online menggunakan NIK/NPWP yang telah dipadankan. Wajib Pajak yang belum melakukan pemadanan NIK-NPWP agar segera melakukannya untuk menghindari hambatan akses layanan perpajakan.</p>
+    </div>
+    <div class="tut-section">
+      <div class="tut-section-title">Tutorial Operasional Coretax DJP</div>
+      <div class="tut-grid">
+        <a class="tut-card" href="https://youtu.be/vfXixW3BNqM?si=bPKNHTi-goxetiG5" target="_blank">
+          <div class="tut-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C5A059" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg></div>
+          <div><div class="tut-title">Pengisian SPT Tahunan OP</div><span class="tut-link">Akses Tutorial DJP &#8594;</span></div>
+        </a>
+        <a class="tut-card" href="https://youtube.com/playlist?list=PL5jO__2zxdHnchkMoBRstwQCU5VHKdCtN&si=4nr3s0V-kLo5__1_" target="_blank">
+          <div class="tut-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C5A059" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div>
+          <div><div class="tut-title">Pengisian SPT Tahunan Badan</div><span class="tut-link">Akses Tutorial DJP &#8594;</span></div>
+        </a>
+        <a class="tut-card" href="https://youtu.be/C4A8vbXwhsM?si=HwnnP1k8skn2buWk" target="_blank">
+          <div class="tut-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C5A059" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+          <div><div class="tut-title">Update Data Diri &amp; Pemadanan NIK</div><span class="tut-link">Akses Tutorial DJP &#8594;</span></div>
+        </a>
+        <a class="tut-card" href="https://youtu.be/49Mdxvq1SM0?si=JFC4upcZZFx3ElH3" target="_blank">
+          <div class="tut-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C5A059" stroke-width="2" stroke-linecap="round"><polyline points="3,6 5,6 21,6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+          <div><div class="tut-title">Penghapusan / Pencabutan NPWP</div><span class="tut-link">Akses Tutorial DJP &#8594;</span></div>
+        </a>
+        <a class="tut-card" href="https://youtu.be/NpfhUGU0XZs?si=anUmn_IghVGwqpyB" target="_blank">
+          <div class="tut-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C5A059" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+          <div><div class="tut-title">Tata Cara Ubah Kata Sandi</div><span class="tut-link">Akses Tutorial DJP &#8594;</span></div>
+        </a>
+        <a class="tut-card" href="https://youtu.be/RUV3lw9C21M?si=0kBXnJz6aFYxJz1z" target="_blank">
+          <div class="tut-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C5A059" stroke-width="2" stroke-linecap="round"><polyline points="9,11 12,14 22,4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+          <div><div class="tut-title">Buat Kode Otorisasi Coretax</div><span class="tut-link">Akses Tutorial DJP &#8594;</span></div>
+        </a>
+      </div>
+    </div>
+    <div class="pn">— 2 —</div>
+  </div>
+</div>
+
+<!-- ══ PPH OP ══════════════════════════════════════════════════════════ -->
+<div class="section" id="s-pph-op">
+  <div class="page">
+    <div class="rh"><span>Kamus Pajak Digital · UNTIRTA 2026</span><span class="tr">PPh Orang Pribadi</span></div>
+    <div class="ey">Pajak Penghasilan</div>
+    <h1 class="ct"><span class="cn">BAB I</span>PPh Orang Pribadi</h1>
+    <div class="cir"></div>
+    <p class="lead">Dasar Hukum: UU No. 36 Tahun 2008 jo. UU No. 7 Tahun 2021 (UU HPP)</p>
+    <h2 class="st">Pengertian &amp; Subjek Pajak</h2>
+    <p>PPh Orang Pribadi adalah pajak yang dikenakan atas penghasilan yang diterima atau diperoleh individu dalam satu tahun pajak, dari pekerjaan, usaha, jasa, investasi, maupun kegiatan lain yang menambah kemampuan ekonomis Wajib Pajak.</p>
+    <div class="two-col">
+      <div><h4>Subjek Pajak Dalam Negeri</h4><p>Orang pribadi yang bertempat tinggal di Indonesia, berada di Indonesia lebih dari 183 hari dalam 12 bulan, atau berniat tinggal di Indonesia. Dikenai pajak atas <em>worldwide income</em> (seluruh penghasilan dari dalam dan luar negeri).</p></div>
+      <div><h4>Subjek Pajak Luar Negeri</h4><p>Individu yang tidak tinggal di Indonesia atau berada di Indonesia kurang dari 183 hari dalam 12 bulan. Hanya dikenai pajak atas penghasilan yang bersumber dari Indonesia (<em>source principle</em>).</p></div>
+    </div>
+    <h2 class="st">PTKP — Penghasilan Tidak Kena Pajak</h2>
+    <p>PTKP adalah batas minimum penghasilan neto WP OP yang tidak dikenai pajak. Tujuannya melindungi penghasilan untuk kebutuhan hidup dasar dari pengenaan pajak.</p>
+    <div class="tw"><table><thead><tr><th>Status WP</th><th>Kode</th><th>PTKP/Tahun</th></tr></thead><tbody>
+      <tr><td>Tidak Kawin, Tanpa Tanggungan</td><td class="tc"><span class="rtag">TK/0</span></td><td>Rp 54.000.000</td></tr>
+      <tr><td>Tidak Kawin, 1 Tanggungan</td><td class="tc"><span class="rtag">TK/1</span></td><td>Rp 58.500.000</td></tr>
+      <tr><td>Tidak Kawin, 2 Tanggungan</td><td class="tc"><span class="rtag">TK/2</span></td><td>Rp 63.000.000</td></tr>
+      <tr><td>Tidak Kawin, 3 Tanggungan</td><td class="tc"><span class="rtag">TK/3</span></td><td>Rp 67.500.000</td></tr>
+      <tr><td>Kawin, Tanpa Tanggungan</td><td class="tc"><span class="rtag">K/0</span></td><td>Rp 58.500.000</td></tr>
+      <tr><td>Kawin, 1 Tanggungan</td><td class="tc"><span class="rtag">K/1</span></td><td>Rp 63.000.000</td></tr>
+      <tr><td>Kawin, 3 Tanggungan</td><td class="tc"><span class="rtag">K/3</span></td><td>Rp 72.000.000</td></tr>
+      <tr><td>Kawin, Penghasilan Istri Digabung</td><td class="tc"><span class="rtag">K/I/3</span></td><td>Rp 112.500.000</td></tr>
+    </tbody></table></div>
+    <h2 class="st">Tarif PPh Progresif OP — Pasal 17 UU HPP</h2>
+    <div class="tw"><table><thead><tr><th>Lapisan Penghasilan Kena Pajak</th><th>Tarif</th></tr></thead><tbody>
+      <tr><td>s.d. Rp 60.000.000</td><td><span class="rtag g">5%</span></td></tr>
+      <tr><td>Rp 60 juta — Rp 250 juta</td><td><span class="rtag">15%</span></td></tr>
+      <tr><td>Rp 250 juta — Rp 500 juta</td><td><span class="rtag">25%</span></td></tr>
+      <tr><td>Rp 500 juta — Rp 5 miliar</td><td><span class="rtag">30%</span></td></tr>
+      <tr><td>di atas Rp 5 miliar</td><td><span class="rtag a">35%</span></td></tr>
+    </tbody></table></div>
+    <div class="hbox">
+      <div class="hbt">Tarif 35% — Perubahan Signifikan UU HPP 2021</div>
+      <p>UU HPP No. 7/2021 menambahkan lapisan tarif tertinggi 35% untuk penghasilan di atas Rp 5 miliar per tahun. Sebelumnya tarif tertinggi adalah 30%. Perubahan ini meningkatkan progressivitas sistem pajak penghasilan Indonesia.</p>
+    </div>
+    <div class="pn">— PPh Orang Pribadi —</div>
+  </div>
+</div>
+
+<!-- ══ PPH BADAN ════════════════════════════════════════════════════════ -->
+<div class="section" id="s-pph-badan">
+  <div class="page">
+    <div class="rh"><span>Kamus Pajak Digital · UNTIRTA 2026</span><span class="tr">PPh Badan</span></div>
+    <div class="ey">Pajak Penghasilan</div>
+    <h1 class="ct"><span class="cn">BAB II</span>PPh Badan</h1>
+    <div class="cir"></div>
+    <p class="lead">Dasar Hukum: UU No. 36 Tahun 2008 jo. UU No. 7 Tahun 2021 (UU HPP)</p>
+    <h2 class="st">Tarif PPh Badan</h2>
+    <div class="tw"><table><thead><tr><th>Jenis WP Badan</th><th>Tarif</th><th>Syarat / Keterangan</th></tr></thead><tbody>
+      <tr><td>WP Badan Umum</td><td><span class="rtag">22%</span></td><td>Berlaku sejak 2022 (sesuai UU HPP)</td></tr>
+      <tr><td>PT Tbk (go public)</td><td><span class="rtag g">19%</span></td><td>Pengurangan 3% jika min. 40% saham diperdagangkan di BEI</td></tr>
+      <tr><td>UMKM (peredaran s.d. Rp 50 miliar)</td><td><span class="rtag">50% × 22% = 11%</span></td><td>Fasilitas pengurangan 50% tarif atas penghasilan s.d. Rp 4,8 miliar</td></tr>
+    </tbody></table></div>
+    <h2 class="st">Biaya Fiskal yang Dapat Dikurangkan (Deductible)</h2>
+    <ul class="sl">
+      <li>Biaya 3M (Mendapatkan, Menagih, Mempertahankan penghasilan)</li>
+      <li>Penyusutan dan amortisasi fiskal (Pasal 11 &amp; 11A UU PPh)</li>
+      <li>Iuran kepada dana pensiun yang disahkan Menkeu</li>
+      <li>Kerugian karena penjualan aset yang digunakan usaha</li>
+      <li>Biaya penelitian dan pengembangan di Indonesia</li>
+      <li>Beasiswa, magang, dan pelatihan dalam rangka peningkatan SDM</li>
+    </ul>
+    <h2 class="st">Biaya Non-Deductible (Tidak Dapat Dikurangkan)</h2>
+    <div class="callout">
+      <div class="cl">Pasal 9 UU PPh</div>
+      <p>Pembagian laba (dividen), biaya untuk kepentingan pribadi pemegang saham, pembentukan cadangan umum, sanksi administrasi/pidana pajak, natura/kenikmatan karyawan (kecuali yang dikecualikan UU HPP), dan pengeluaran yang tidak 3M.</p>
+    </div>
+    <h2 class="st">Rekonsiliasi Fiskal</h2>
+    <p>Rekonsiliasi fiskal adalah proses penyesuaian laba akuntansi (komersial) menjadi laba fiskal (sesuai aturan pajak) melalui koreksi positif dan koreksi negatif. Hasilnya digunakan sebagai dasar penghitungan PPh Badan terutang dalam SPT Tahunan.</p>
+    <div class="fbox">
+      <div class="flabel">Formula PPh Badan Terutang</div>
+      <div class="ftext">PPh Badan = <span>Tarif</span> × (Penghasilan Neto Fiskal − Kompensasi Kerugian)</div>
+    </div>
+    <div class="pn">— PPh Badan —</div>
+  </div>
+</div>
+
+<!-- ══ PPH 21 ════════════════════════════════════════════════════════════ -->
+<div class="section" id="s-pph21">
+  <div class="page">
+    <div class="rh"><span>Kamus Pajak Digital · UNTIRTA 2026</span><span class="tr">PPh Pasal 21 &amp; 26</span></div>
+    <div class="ey">Pemotongan Pajak</div>
+    <h1 class="ct"><span class="cn">BAB III</span>PPh Pasal 21 &amp; 26</h1>
+    <div class="cir"></div>
+    <p class="lead">Pemotongan pajak atas penghasilan berupa gaji, upah, honorarium, tunjangan, dan imbalan lainnya sehubungan dengan pekerjaan, jasa, atau kegiatan.</p>
+    <h2 class="st">TER — Tarif Efektif Rata-Rata (PER-2/PJ/2024)</h2>
+    <p>PER-2/PJ/2024 memperkenalkan mekanisme TER yang menyederhanakan penghitungan PPh 21 bulanan. TER adalah tarif efektif yang langsung dikalikan dengan penghasilan bruto bulanan, tanpa harus menghitung PTKP terlebih dahulu setiap bulan.</p>
+    <div class="callout.teal callout">
+      <div class="cl" style="color:var(--teal)">Kategori TER Bulanan</div>
+      <p><strong>TER A:</strong> PTKP TK/0 — tarif bulanan 0% s.d. 35% bertahap. <strong>TER B:</strong> PTKP K/0 dan TK/1. <strong>TER C:</strong> PTKP K/1, K/2, K/3, TK/2, TK/3. TER hanya digunakan untuk masa Januari–November; Desember dihitung ulang menggunakan tarif progresif penuh.</p>
+    </div>
+    <h2 class="st">PPh Pasal 21 — Subjek Pemotong &amp; Penerima</h2>
+    <div class="tw"><table><thead><tr><th>Penerima Penghasilan</th><th>Mekanisme</th></tr></thead><tbody>
+      <tr><td>Karyawan tetap</td><td>Dipotong setiap bulan oleh pemberi kerja, TER Jan–Nov, tarif progresif Des</td></tr>
+      <tr><td>Tenaga ahli / konsultan</td><td>50% dari penghasilan bruto sebagai DPP, tarif progresif</td></tr>
+      <tr><td>Bukan pegawai (jasa)</td><td>50% bruto × tarif, atau norma penghasilan sesuai PMK</td></tr>
+      <tr><td>Peserta kegiatan / perlombaan</td><td>Penghasilan bruto × tarif progresif langsung</td></tr>
+      <tr><td>Mantan karyawan (pesangon)</td><td>Tarif final bertahap: 0%, 5%, 15%, 25% sesuai total pesangon</td></tr>
+    </tbody></table></div>
+    <h2 class="st">PPh Pasal 26 — WP Luar Negeri</h2>
+    <p>PPh Pasal 26 dikenakan atas penghasilan yang diterima atau diperoleh Wajib Pajak Luar Negeri selain BUT dari Indonesia. Tarif umum <strong>20% bersifat final</strong> dari penghasilan bruto, kecuali diatur berbeda dalam Perjanjian Penghindaran Pajak Berganda (P3B/tax treaty).</p>
+    <div class="pn">— PPh Pasal 21 &amp; 26 —</div>
+  </div>
+</div>
+
+<!-- ══ PPH 22 ════════════════════════════════════════════════════════════ -->
+<div class="section" id="s-pph22">
+  <div class="page">
+    <div class="rh"><span>Kamus Pajak Digital · UNTIRTA 2026</span><span class="tr">PPh Pasal 22</span></div>
+    <div class="ey">Pemungutan Pajak</div>
+    <h1 class="ct"><span class="cn">BAB IV</span>PPh Pasal 22</h1>
+    <div class="cir"></div>
+    <p class="lead">Pajak yang dipungut oleh badan tertentu atas kegiatan impor, ekspor komoditas, atau transaksi dengan pihak tertentu.</p>
+    <h2 class="st">Tarif &amp; Objek PPh Pasal 22</h2>
+    <div class="tw"><table><thead><tr><th>Objek Pemungutan</th><th>Tarif</th><th>Sifat</th></tr></thead><tbody>
+      <tr><td>Impor barang — importir dengan API</td><td><span class="rtag g">2,5%</span></td><td>Tidak Final</td></tr>
+      <tr><td>Impor barang — importir tanpa API</td><td><span class="rtag">7,5%</span></td><td>Tidak Final</td></tr>
+      <tr><td>Impor barang tidak dikuasai</td><td><span class="rtag a">7,5%</span></td><td>Final</td></tr>
+      <tr><td>Ekspor komoditas (batu bara, mineral, CPO)</td><td><span class="rtag">1,5%</span></td><td>Tidak Final</td></tr>
+      <tr><td>Pembelian barang oleh Bendahara Pemerintah</td><td><span class="rtag">1,5%</span></td><td>Tidak Final</td></tr>
+      <tr><td>Penjualan barang oleh produsen/importir otomotif, elektronik, dll.</td><td><span class="rtag">0,45%</span></td><td>Tidak Final</td></tr>
+      <tr><td>WP tanpa NPWP</td><td><span class="rtag a">2× tarif normal</span></td><td>—</td></tr>
+    </tbody></table></div>
+    <div class="callout gold">
+      <div class="cl">Pemungut PPh Pasal 22</div>
+      <p>Bank Devisa &amp; DJBC (impor), Bendahara Pemerintah/K-L/Pemda, BUMN, Pertamina, Bulog, Industri farmasi, rokok, baja, otomotif, kertas, semen, dan produsen/importir bahan bakar minyak.</p>
+    </div>
+    <div class="pn">— PPh Pasal 22 —</div>
+  </div>
+</div>
+
+<!-- ══ PPH 23 ════════════════════════════════════════════════════════════ -->
+<div class="section" id="s-pph23">
+  <div class="page">
+    <div class="rh"><span>Kamus Pajak Digital · UNTIRTA 2026</span><span class="tr">PPh Pasal 23</span></div>
+    <div class="ey">Pemotongan Pajak</div>
+    <h1 class="ct"><span class="cn">BAB V</span>PPh Pasal 23</h1>
+    <div class="cir"></div>
+    <p class="lead">Pemotongan PPh atas dividen, bunga, royalti, hadiah, sewa, dan imbalan jasa dari badan kepada badan/OP dalam negeri.</p>
+    <div class="tw"><table><thead><tr><th>Objek PPh Pasal 23</th><th>Tarif</th><th>Dasar Pengenaan</th></tr></thead><tbody>
+      <tr><td>Dividen (dari badan kepada WP DN)</td><td><span class="rtag a">15%</span></td><td>Jumlah bruto dividen</td></tr>
+      <tr><td>Bunga (selain bank/lembaga keuangan)</td><td><span class="rtag a">15%</span></td><td>Jumlah bruto bunga</td></tr>
+      <tr><td>Royalti atas hak kekayaan intelektual</td><td><span class="rtag a">15%</span></td><td>Jumlah bruto royalti</td></tr>
+      <tr><td>Hadiah &amp; penghargaan (selain PPh 21)</td><td><span class="rtag a">15%</span></td><td>Jumlah bruto hadiah</td></tr>
+      <tr><td>Sewa (selain tanah dan bangunan)</td><td><span class="rtag">2%</span></td><td>Jumlah bruto sewa</td></tr>
+      <tr><td>Jasa teknik, manajemen, konsultan</td><td><span class="rtag">2%</span></td><td>Jumlah bruto imbalan jasa</td></tr>
+      <tr><td>Jasa lainnya sesuai PMK</td><td><span class="rtag">2%</span></td><td>Jumlah bruto imbalan jasa</td></tr>
+      <tr><td>WP tanpa NPWP</td><td><span class="rtag a">+100% tarif normal</span></td><td>—</td></tr>
+    </tbody></table></div>
+    <div class="hbox">
+      <div class="hbt">Bukti Pemotongan (Bupot) PPh 23</div>
+      <p>Pemotong wajib memberikan <strong>Bukti Pemotongan PPh 23</strong> kepada penerima penghasilan sebagai bukti telah dilakukan pemotongan. Bupot berfungsi sebagai kredit pajak yang dilampirkan dalam SPT Tahunan penerima penghasilan. Pembuatan Bupot dilakukan melalui sistem <strong>e-Bupot Coretax DJP</strong>.</p>
+    </div>
+    <div class="pn">— PPh Pasal 23 —</div>
+  </div>
+</div>
+
+<!-- ══ PPH 24 & 25 ════════════════════════════════════════════════════════ -->
+<div class="section" id="s-pph24">
+  <div class="page">
+    <div class="rh"><span>Kamus Pajak Digital · UNTIRTA 2026</span><span class="tr">PPh Pasal 24 &amp; 25</span></div>
+    <div class="ey">Kredit Pajak &amp; Angsuran</div>
+    <h1 class="ct"><span class="cn">BAB VI</span>PPh Pasal 24 &amp; 25</h1>
+    <div class="cir"></div>
+    <h2 class="st">PPh Pasal 24 — Kredit Pajak Luar Negeri</h2>
+    <p>PPh Pasal 24 mengatur mekanisme kredit pajak (<em>foreign tax credit</em>) bagi WP Dalam Negeri yang menerima penghasilan dari luar negeri dan telah membayar pajak di negara sumber. Tujuannya mencegah pengenaan pajak berganda atas penghasilan yang sama.</p>
+    <div class="fbox">
+      <div class="flabel">Formula Batas Kredit PPh Pasal 24</div>
+      <div class="ftext">Batas Kredit = (<span>Penghasilan LN</span> / Total Penghasilan Neto) × <span>Total PPh Terutang</span></div>
+    </div>
+    <div class="tw"><table><thead><tr><th>Syarat Kredit Pajak LN</th><th>Keterangan</th></tr></thead><tbody>
+      <tr><td>Penghasilan dikenai pajak di negara sumber</td><td>Harus ada pajak yang benar-benar dibayar di LN</td></tr>
+      <tr><td>Penghasilan termasuk objek pajak Indonesia</td><td>Digabungkan dalam perhitungan PPh Indonesia</td></tr>
+      <tr><td>Memiliki dokumen pendukung</td><td>Tax payment receipt dari otoritas LN</td></tr>
+      <tr><td>Dilaporkan dalam SPT Tahunan</td><td>Lampiran Daftar Penghasilan dari Luar Negeri</td></tr>
+    </tbody></table></div>
+    <h2 class="st">PPh Pasal 25 — Angsuran Bulanan PPh</h2>
+    <p>PPh Pasal 25 adalah angsuran PPh yang wajib dibayar sendiri oleh WP setiap bulan dalam tahun berjalan untuk meringankan beban pembayaran PPh sekaligus di akhir tahun.</p>
+    <div class="fbox">
+      <div class="flabel">Rumus Dasar Angsuran PPh Pasal 25</div>
+      <div class="ftext">PPh 25/bulan = (<span>PPh terutang tahun lalu</span> − Kredit Pajak 21/22/23/24) ÷ <span>12</span></div>
+    </div>
+    <div class="callout teal">
+      <div class="cl">Jatuh Tempo Pembayaran PPh Pasal 25</div>
+      <p>Dibayar paling lambat <strong>tanggal 15 bulan berikutnya</strong> melalui e-Billing Coretax DJP. Keterlambatan dikenai sanksi bunga 2% per bulan dari PPh Pasal 25 terutang.</p>
+    </div>
+    <div class="pn">— PPh Pasal 24 &amp; 25 —</div>
+  </div>
+</div>
+
+<!-- ══ PPH 4(2) ══════════════════════════════════════════════════════════ -->
+<div class="section" id="s-pph4a2">
+  <div class="page">
+    <div class="rh"><span>Kamus Pajak Digital · UNTIRTA 2026</span><span class="tr">PPh Pasal 4 Ayat 2</span></div>
+    <div class="ey">PPh Bersifat Final</div>
+    <h1 class="ct"><span class="cn">BAB VII</span>PPh Pasal 4 Ayat 2</h1>
+    <div class="cir"></div>
+    <p class="lead">Pajak Final atas Penghasilan Tertentu — PP No. 20 Tahun 2026 (Perubahan atas PP 55/2022) &amp; Peraturan Pelaksana Lainnya</p>
+    <h2 class="st">Pengertian &amp; Karakteristik PPh Final</h2>
+    <p>PPh Final adalah Pajak Penghasilan yang setelah dipotong/dipungut bersifat final — tidak dapat dikreditkan dalam SPT Tahunan, dan penghasilan yang dikenai tidak digabungkan dengan penghasilan lain dalam perhitungan PPh terutang.</p>
+    <div class="tw"><table><thead><tr><th>Objek PPh Final Pasal 4(2)</th><th>Tarif</th><th>Dasar Hukum</th></tr></thead><tbody>
+      <tr><td>Bunga deposito, tabungan, diskonto SBI</td><td><span class="rtag a">20%</span></td><td>PP No. 123/2015</td></tr>
+      <tr><td>Persewaan tanah dan/atau bangunan</td><td><span class="rtag a">10%</span></td><td>PP No. 34/2017</td></tr>
+      <tr><td>Jasa konstruksi — kualifikasi kecil</td><td><span class="rtag">1,75%</span></td><td>PP No. 9/2022</td></tr>
+      <tr><td>Jasa konstruksi — menengah/besar</td><td><span class="rtag">2,65%</span></td><td>PP No. 9/2022</td></tr>
+      <tr><td>Jasa konstruksi — perancang &amp; pengawas</td><td><span class="rtag">3,5%</span></td><td>PP No. 9/2022</td></tr>
+      <tr><td>Penjualan saham di bursa efek</td><td><span class="rtag">0,1%</span></td><td>PP No. 41/1994</td></tr>
+      <tr><td>Pengalihan hak tanah dan/atau bangunan</td><td><span class="rtag">2,5%</span></td><td>PP No. 34/2016</td></tr>
+      <tr><td>Dividen WP OP (tanpa reinvestasi)</td><td><span class="rtag">10%</span></td><td>UU HPP Ps. 17 ayat 2c</td></tr>
+      <tr><td>PPh Final UMKM — WP OP s.d. Rp 500 juta/tahun</td><td><span class="rtag g">0%</span></td><td>PP No. 20/2026 jo. PP 55/2022</td></tr>
+      <tr><td>PPh Final UMKM — WP OP, Rp 500 juta s.d. Rp 4,8 miliar</td><td><span class="rtag g">0,5%</span></td><td>PP No. 20/2026 jo. PP 55/2022</td></tr>
+    <tr><td>PPh Final UMKM — Perseroan Perorangan &amp; Koperasi (s.d. Rp 4,8 miliar)</td><td><span class="rtag g">0,5%</span></td><td>PP No. 20/2026 jo. PP 55/2022</td></tr>
+    <tr><td>CV, Firma, PT Umum, BUMDes — sudah <strong>tidak berhak</strong> PPh Final UMKM</td><td><span class="rtag r">Tarif Umum</span></td><td>PP No. 20/2026 (dicabut haknya)</td></tr>
+    </tbody></table></div>
+    <div class="callout gold">
+      <div class="cl">Perubahan Utama PP No. 20 Tahun 2026 (ditetapkan 22 April 2026)</div>
+      <p><strong>1. Subjek yang berhak PPh Final UMKM 0,5% (Pasal 57 ayat 1):</strong> Kini hanya untuk <strong>WP Orang Pribadi</strong>, <strong>Perseroan Perorangan</strong> (PT didirikan satu orang), dan <strong>Koperasi</strong>. CV, Firma, PT biasa, dan BUMDes <em>tidak lagi berhak</em> menggunakan fasilitas ini.</p>
+      <p><strong>2. Penghapusan batas waktu (Pasal 59 PP 55/2022 dihapus):</strong> WP OP dan Perseroan Perorangan kini dapat menikmati PPh Final 0,5% <strong>tanpa batas waktu</strong> selama omzet masih di bawah Rp 4,8 miliar. Koperasi dibatasi maks. 4 tahun sejak terdaftar.</p>
+      <p><strong>3. Ketentuan Peralihan:</strong> WP OP yang masa PPh Final-nya berakhir di 2024 &rarr; masih bisa pakai untuk TP 2025 &amp; 2026. Yang berakhir di 2025 &rarr; masih bisa pakai untuk TP 2026. Koperasi (terdaftar sebelum PP 20/2026) yang berakhir 2024–2029 &rarr; bisa pakai s.d. TP 2029.</p>
+      <p><strong>4. Larangan Biaya Suap &amp; Gratifikasi (Pasal 20A baru):</strong> Pengeluaran berupa suap, gratifikasi, atau pemberian lain yang berkaitan dengan tindak pidana korupsi <strong>tidak dapat</strong> dikurangkan sebagai biaya fiskal. Ketentuan ini sejalan dengan proses aksesi Indonesia ke OECD.</p>
+      <p><strong>5. Update Pengecualian dari PPh Final:</strong> Daftar jenis jasa pekerjaan bebas yang dikecualikan dari PPh Final 0,5% diperbarui, mencakup: pengacara, dokter, pekerja seni, olahragawan, pengajar, <em>content creator/influencer</em>, dan agen asuransi.</p>
+    </div>
+    <div class="pn">— PPh Pasal 4 Ayat 2 —</div>
+  </div>
+</div>
+
+<!-- ══ PPH 15 ══════════════════════════════════════════════════════════ -->
+<div class="section" id="s-pph15">
+  <div class="page">
+    <div class="rh"><span>Kamus Pajak Digital · UNTIRTA 2026</span><span class="tr">PPh Pasal 15</span></div>
+    <div class="ey">Pajak Penghasilan Khusus</div>
+    <h1 class="ct"><span class="cn">BAB VIII</span>PPh Pasal 15</h1>
+    <div class="cir"></div>
+    <p class="lead">Norma Penghitungan Khusus untuk Pelayaran, Penerbangan, Asuransi &amp; Usaha Tertentu</p>
+    <h2 class="st">Tarif PPh Pasal 15</h2>
+    <div class="tw"><table><thead><tr><th>Bidang Usaha</th><th>Penghasilan Neto Normatif</th><th>Tarif Efektif</th><th>Sifat</th></tr></thead><tbody>
+      <tr><td>Pelayaran Dalam Negeri</td><td>6% dari peredaran bruto</td><td><span class="rtag g">1,2%</span></td><td>Final</td></tr>
+      <tr><td>Pelayaran/Penerbangan Asing</td><td>6% dari peredaran bruto</td><td><span class="rtag">2,64%</span></td><td>Final</td></tr>
+      <tr><td>Penerbangan Dalam Negeri</td><td>6% dari peredaran bruto</td><td><span class="rtag">1,8%</span></td><td>Final</td></tr>
+      <tr><td>Asuransi Luar Negeri — Premi</td><td>50% dari premi</td><td><span class="rtag a">10%</span></td><td>Final</td></tr>
+      <tr><td>Asuransi LN — Premi Reasuransi</td><td>10% dari premi reasuransi</td><td><span class="rtag">2%</span></td><td>Final</td></tr>
+    </tbody></table></div>
+    <div class="hbox">
+      <div class="hbt">Mekanisme Administrasi PPh Pasal 15</div>
+      <p>PPh Pasal 15 menggunakan sistem <strong>Withholding Tax</strong> — dipotong oleh pihak pemberi penghasilan sebelum penghasilan diserahkan. Pemotong wajib menyetor paling lambat tanggal <strong>10 bulan berikutnya</strong> dan melaporkan SPT Masa via Coretax DJP.</p>
+    </div>
+    <div class="pn">— PPh Pasal 15 —</div>
+  </div>
+</div>
+
+<!-- ══ KUP ══════════════════════════════════════════════════════════════ -->
+<div class="section" id="s-kup">
+  <div class="page">
+    <div class="rh"><span>Kamus Pajak Digital · UNTIRTA 2026</span><span class="tr">KUP</span></div>
+    <div class="ey">Ketentuan Umum Perpajakan</div>
+    <h1 class="ct"><span class="cn">BAB IX</span>KUP</h1>
+    <div class="cir"></div>
+    <p class="lead">Dasar Hukum: UU No. 6/1983 jo. UU No. 28/2007 jo. UU No. 7/2021 (UU HPP)</p>
+    <div class="cg2">
+      <div class="cc2 tl">
+        <div class="cct">Kewajiban Wajib Pajak</div>
+        <ul class="sl" style="margin:0;">
+          <li>Mendaftarkan diri untuk mendapatkan NPWP</li>
+          <li>Melaporkan usaha untuk dikukuhkan sebagai PKP</li>
+          <li>Menghitung &amp; membayar pajak terutang</li>
+          <li>Mengisi dan menyampaikan SPT</li>
+          <li>Menyelenggarakan pembukuan atau pencatatan</li>
+        </ul>
+      </div>
+      <div class="cc2 gl">
+        <div class="cct">Hak Wajib Pajak</div>
+        <ul class="sl" style="margin:0;">
+          <li>Mengajukan penundaan pelaporan SPT</li>
+          <li>Mengajukan keberatan atas SKP</li>
+          <li>Mengajukan banding ke Pengadilan Pajak</li>
+          <li>Mengajukan permohonan restitusi</li>
+          <li>Mendapat kerahasiaan data perpajakan</li>
+        </ul>
+      </div>
+    </div>
+    <h2 class="st">Surat Ketetapan Pajak (SKP)</h2>
+    <div class="tw"><table><thead><tr><th>Jenis SKP</th><th>Singkatan</th><th>Kondisi Penerbitan</th></tr></thead><tbody>
+      <tr><td>Surat Ketetapan Pajak Kurang Bayar</td><td><span class="rtag">SKPKB</span></td><td>Pajak terutang lebih besar dari yang dilaporkan</td></tr>
+      <tr><td>SKPKB Tambahan</td><td><span class="rtag">SKPKBT</span></td><td>Ditemukan data baru setelah SKPKB terbit</td></tr>
+      <tr><td>Surat Ketetapan Pajak Nihil</td><td><span class="rtag g">SKPN</span></td><td>Pajak terutang sama dengan yang sudah dibayar</td></tr>
+      <tr><td>Surat Ketetapan Pajak Lebih Bayar</td><td><span class="rtag g">SKPLB</span></td><td>Pajak yang dibayar melebihi jumlah terutang</td></tr>
+    </tbody></table></div>
+    <h2 class="st">Sanksi Administrasi Perpajakan</h2>
+    <div class="tw"><table><thead><tr><th>Jenis Pelanggaran</th><th>Sanksi</th></tr></thead><tbody>
+      <tr><td>Terlambat lapor SPT Masa PPh</td><td>Denda Rp 100.000</td></tr>
+      <tr><td>Terlambat lapor SPT Masa PPN</td><td>Denda Rp 500.000</td></tr>
+      <tr><td>Terlambat lapor SPT Tahunan OP</td><td>Denda Rp 100.000</td></tr>
+      <tr><td>Terlambat lapor SPT Tahunan Badan</td><td>Denda Rp 1.000.000</td></tr>
+      <tr><td>Terlambat setor pajak</td><td>Bunga 2% per bulan, maks. 24 bulan</td></tr>
+    </tbody></table></div>
+    <h2 class="st">Alur Keberatan &amp; Banding</h2>
+    <div class="step-wrap">
+      <div class="step-b"><div class="snum">1</div><div class="sc"><h5>Pengajuan Keberatan (Ps. 25 KUP)</h5><p>Diajukan dalam 3 bulan sejak SKP diterima. Wajib bayar pajak minimal 50% dari SKP sebagai syarat.</p></div></div>
+      <div class="step-b"><div class="snum">2</div><div class="sc"><h5>Keputusan Keberatan (Ps. 26 KUP)</h5><p>DJP wajib memberikan keputusan dalam 12 bulan. Dapat berupa diterima, diterima sebagian, atau ditolak.</p></div></div>
+      <div class="step-b"><div class="snum">3</div><div class="sc"><h5>Banding ke Pengadilan Pajak (Ps. 27 KUP)</h5><p>Dalam 3 bulan sejak SK Keberatan diterima. Wajib bayar 50% sisa pajak terutang.</p></div></div>
+      <div class="step-b"><div class="snum">4</div><div class="sc"><h5>Peninjauan Kembali ke Mahkamah Agung</h5><p>Dapat dimohonkan dalam 3 bulan sejak putusan Pengadilan Pajak diterima.</p></div></div>
+    </div>
+    <div class="pn">— KUP —</div>
+  </div>
+</div>
+
+<!-- ══ PPN ════════════════════════════════════════════════════════════ -->
+<div class="section" id="s-ppn">
+  <div class="page">
+    <div class="rh"><span>Kamus Pajak Digital · UNTIRTA 2026</span><span class="tr">PPN &amp; PPnBM</span></div>
+    <div class="ey">Pajak Tak Langsung</div>
+    <h1 class="ct"><span class="cn">BAB X</span>PPN &amp; PPnBM</h1>
+    <div class="cir teal"></div>
+    <p class="lead">Dasar Hukum: UU No. 8 Tahun 1983 jo. UU No. 7 Tahun 2021 (UU HPP)</p>
+    <h2 class="st">Tarif PPN</h2>
+    <div class="sg" style="margin-bottom:5mm;">
+      <div class="sc2"><span class="sn" style="color:var(--teal)">11%</span><div class="slb">Tarif Umum (sejak April 2022)</div></div>
+      <div class="sc2"><span class="sn" style="color:var(--teal)">12%</span><div class="slb">Tarif per Jan 2025</div></div>
+      <div class="sc2"><span class="sn" style="color:var(--gold)">0%</span><div class="slb">Ekspor BKP/JKP</div></div>
+    </div>
+    <h2 class="st">Mekanisme Pajak Masukan &amp; Pajak Keluaran</h2>
+    <div class="fbox">
+      <div class="flabel">PPN Terutang (Kurang/Lebih Bayar)</div>
+      <div class="ftext"><span>Pajak Keluaran</span> (dipungut) − <span>Pajak Masukan</span> (dibayar) = PPN Terutang</div>
+    </div>
+    <div class="two-col">
+      <div><h4>Pajak Keluaran</h4><p>PPN yang dipungut PKP saat menyerahkan BKP/JKP kepada pembeli. Besarnya = Tarif × DPP (harga jual). Dipungut pada saat penyerahan BKP/JKP atau pembayaran, mana lebih dahulu.</p></div>
+      <div><h4>Pajak Masukan</h4><p>PPN yang dibayar PKP saat membeli/memperoleh BKP/JKP untuk kegiatan usahanya. Dapat dikreditkan sepanjang memenuhi syarat (faktur pajak sah, untuk kegiatan kena pajak).</p></div>
+    </div>
+    <h2 class="st">PPnBM — Pajak Penjualan atas Barang Mewah</h2>
+    <p>PPnBM dikenakan sekali saat penyerahan BKP yang tergolong mewah oleh produsen/importir. Tarif bervariasi 10%–200% tergantung jenis barang. Objek: kendaraan bermotor, kapal pesiar, helikopter, hunian mewah, alat rumah tangga mewah.</p>
+    <div class="callout teal">
+      <div class="cl">BKP &amp; JKP yang Dikecualikan dari PPN</div>
+      <p><strong>BKP Dikecualikan:</strong> Bahan pangan pokok (beras, jagung, kedelai, sagu, garam, daging, telur, susu, buah, sayur), barang hasil pertambangan mentah. <strong>JKP Dikecualikan:</strong> Jasa kesehatan, pendidikan, keuangan, asuransi, keagamaan, seni &amp; hiburan tertentu, angkutan umum.</p>
+    </div>
+    <div class="pn">— PPN &amp; PPnBM —</div>
+  </div>
+</div>
+
+<!-- ══ AKUNTANSI ════════════════════════════════════════════════════════ -->
+<div class="section" id="s-akuntansi">
+  <div class="page">
+    <div class="rh"><span>Kamus Pajak Digital · UNTIRTA 2026</span><span class="tr">Akuntansi Pajak</span></div>
+    <div class="ey">Akuntansi &amp; Pelaporan Keuangan</div>
+    <h1 class="ct"><span class="cn">BAB XI</span>Akuntansi Pajak</h1>
+    <div class="cir"></div>
+    <h2 class="st">Koreksi Fiskal</h2>
+    <p>Koreksi fiskal adalah penyesuaian laba akuntansi (komersial) ke laba fiskal karena adanya perbedaan antara standar akuntansi (PSAK) dan aturan perpajakan (UU PPh).</p>
+    <div class="cg2">
+      <div class="cc2">
+        <div class="cct">Koreksi Fiskal Positif</div>
+        <ul class="sl" style="margin:0">
+          <li>Biaya tidak 3M (keperluan pribadi)</li>
+          <li>Natura/kenikmatan karyawan (non-HPP)</li>
+          <li>Cadangan yang tidak diakui fiskal</li>
+          <li>Biaya yang melebihi batas kewajaran</li>
+        </ul>
+      </div>
+      <div class="cc2 tl">
+        <div class="cct">Koreksi Fiskal Negatif</div>
+        <ul class="sl" style="margin:0">
+          <li>Penghasilan yang telah dikenai PPh Final</li>
+          <li>Dividen dari anak perusahaan dalam negeri (≥25% saham)</li>
+          <li>Penghasilan yang bukan objek pajak</li>
+          <li>Selisih penyusutan fiskal &lt; komersial</li>
+        </ul>
+      </div>
+    </div>
+    <h2 class="st">Pajak Tangguhan — PSAK 46</h2>
+    <p>Pajak tangguhan timbul akibat beda waktu (temporary difference) antara laba akuntansi dan laba fiskal. Diakui sesuai PSAK 46 — Akuntansi Pajak Penghasilan.</p>
+    <div class="tw"><table><thead><tr><th>Komponen</th><th>Singkatan</th><th>Definisi</th></tr></thead><tbody>
+      <tr><td>Deferred Tax Asset</td><td><span class="rtag g">DTA</span></td><td>Potensi penghematan pajak di masa depan akibat beda waktu yang bersifat mengurangi pajak</td></tr>
+      <tr><td>Deferred Tax Liability</td><td><span class="rtag">DTL</span></td><td>Kewajiban pajak tambahan di masa depan akibat beda waktu yang bersifat menambah pajak</td></tr>
+      <tr><td>Current Tax Expense</td><td><span class="rtag">CTE</span></td><td>Beban pajak kini yang dihitung atas laba fiskal periode berjalan</td></tr>
+    </tbody></table></div>
+    <div class="pn">— Akuntansi Pajak —</div>
+  </div>
+</div>
+
+<!-- ══ PAJAK INTERNASIONAL ════════════════════════════════════════════ -->
+<div class="section" id="s-intl">
+  <div class="page">
+    <div class="rh"><span>Kamus Pajak Digital · UNTIRTA 2026</span><span class="tr">Pajak Internasional</span></div>
+    <div class="ey">Perpajakan Lintas Batas</div>
+    <h1 class="ct"><span class="cn">BAB XII</span>Pajak Internasional</h1>
+    <div class="cir teal"></div>
+    <h2 class="st">Transfer Pricing</h2>
+    <p>Transfer pricing adalah penetapan harga dalam transaksi antara pihak-pihak yang mempunyai Hubungan Istimewa (<em>related parties</em>). Diatur dalam PMK No. 172 Tahun 2023 berdasarkan prinsip kewajaran dan kelaziman usaha (<em>Arm's Length Principle</em>).</p>
+    <div class="hbox teal">
+      <div class="hbt">Dokumen Transfer Pricing (PMK 172/2023)</div>
+      <p><strong>Dokumen Induk:</strong> Informasi grup usaha secara global. <strong>Dokumen Lokal:</strong> Analisis kesebandingan transaksi afiliasi lokal. <strong>Laporan Per Negara (CbCR):</strong> Wajib bagi grup usaha global dengan omzet konsolidasi ≥ Rp 11 triliun.</p>
+    </div>
+    <h2 class="st">BEPS — Base Erosion and Profit Shifting</h2>
+    <p>BEPS adalah strategi perusahaan multinasional yang memindahkan keuntungan ke yurisdiksi berpajak rendah. OECD menerbitkan 15 Action Plan BEPS yang diadopsi Indonesia melalui berbagai regulasi perpajakan internasional.</p>
+    <div class="tw"><table><thead><tr><th>Konsep BEPS Kunci</th><th>Keterangan</th></tr></thead><tbody>
+      <tr><td>Pillar 2 — Global Minimum Tax (GMT)</td><td>Pajak minimum 15% untuk MNC dengan pendapatan ≥ €750 juta. Berlaku mulai 2024</td></tr>
+      <tr><td>Controlled Foreign Corporation (CFC)</td><td>Mengatur keuntungan anak perusahaan LN yang tidak dibagikan agar tetap dipajaki</td></tr>
+      <tr><td>Anti-Avoidance — GAAR</td><td>Kewenangan DJP membatalkan transaksi yang semata-mata bertujuan penghindaran pajak</td></tr>
+      <tr><td>Thin Capitalization</td><td>Pembatasan bunga pinjaman dari pihak afiliasi yang dapat dikurangkan secara fiskal</td></tr>
+    </tbody></table></div>
+    <h2 class="st">Tax Treaty / P3B</h2>
+    <p>Perjanjian Penghindaran Pajak Berganda (P3B) adalah perjanjian bilateral antara Indonesia dan negara mitra untuk mencegah pengenaan pajak dua kali atas penghasilan yang sama. Indonesia telah memiliki lebih dari 70 P3B yang aktif.</p>
+    <div class="pn">— Pajak Internasional —</div>
+  </div>
+</div>
+
+<!-- ══ PAJAK DAERAH ════════════════════════════════════════════════════ -->
+<div class="section" id="s-daerah">
+  <div class="page">
+    <div class="rh"><span>Kamus Pajak Digital · UNTIRTA 2026</span><span class="tr">Pajak Daerah</span></div>
+    <div class="ey">Pajak Daerah</div>
+    <h1 class="ct"><span class="cn">BAB XIII</span>Pajak Daerah</h1>
+    <div class="cir gold" style="background:linear-gradient(to right,var(--gold),var(--gold) 18%,var(--border-light) 100%)"></div>
+    <p class="lead">Dasar Hukum: UU No. 1 Tahun 2022 (UU HKPD) — Hubungan Keuangan Pemerintah Pusat dan Daerah</p>
+    <div class="two-col">
+      <div><h4>Pajak Provinsi</h4><ul>
+        <li>Pajak Kendaraan Bermotor (PKB)</li>
+        <li>Bea Balik Nama Kendaraan Bermotor (BBNKB)</li>
+        <li>Pajak Alat Berat</li>
+        <li>Pajak Air Permukaan</li>
+        <li>Pajak Rokok</li>
+        <li>Opsen PKB &amp; BBNKB (bagi hasil ke kab/kota)</li>
+      </ul></div>
+      <div><h4>Pajak Kabupaten/Kota</h4><ul>
+        <li>PBB Perdesaan/Perkotaan (PBB-P2)</li>
+        <li>BPHTB</li>
+        <li>Pajak Barang dan Jasa Tertentu (PBJT)</li>
+        <li>Pajak Reklame</li>
+        <li>Pajak Mineral Bukan Logam (MBLB)</li>
+        <li>Pajak Sarang Burung Walet</li>
+      </ul></div>
+    </div>
+    <h2 class="st">PBJT — Pajak Barang dan Jasa Tertentu</h2>
+    <p>PBJT menggabungkan Pajak Hotel, Pajak Restoran, Pajak Hiburan, Pajak Parkir, dan Pajak Listrik menjadi satu nomenklatur di bawah UU HKPD.</p>
+    <div class="tw"><table><thead><tr><th>Jenis PBJT</th><th>Tarif Maks.</th><th>Keterangan</th></tr></thead><tbody>
+      <tr><td>PBJT Makanan &amp; Minuman</td><td>10%</td><td>Restoran, kafe, katering, food court</td></tr>
+      <tr><td>PBJT Jasa Perhotelan</td><td>10%</td><td>Hotel, villa, bungalow, kos-kosan mewah</td></tr>
+      <tr><td>PBJT Jasa Parkir</td><td>10%</td><td>Pengelola parkir komersial</td></tr>
+      <tr><td>PBJT Jasa Kesenian &amp; Hiburan</td><td>10%</td><td>Konser, bioskop, pameran, spa</td></tr>
+      <tr><td>PBJT Hiburan Khusus</td><td>40%–75%</td><td>Diskotek, karaoke, klab malam</td></tr>
+      <tr><td>PBJT Tenaga Listrik PLN</td><td>1,5%</td><td>Konsumsi listrik dari jaringan PLN</td></tr>
+      <tr><td>PBJT Tenaga Listrik Non-PLN</td><td>3%</td><td>Pembangkit listrik sendiri (genset industri)</td></tr>
+    </tbody></table></div>
+    <div class="callout gold">
+      <div class="cl">Inovasi UU HKPD — Opsen Pajak</div>
+      <p>UU HKPD memperkenalkan <strong>Opsen Pajak</strong> yaitu pungutan tambahan yang dikenakan kabupaten/kota atas dasar pajak provinsi. Contoh: Opsen PKB maks. 66% dari pokok PKB. Bertujuan meningkatkan PAD kab/kota.</p>
+    </div>
+    <div class="pn">— Pajak Daerah —</div>
+  </div>
+</div>
+
+<!-- ══ PBB ════════════════════════════════════════════════════════════ -->
+<div class="section" id="s-pbb">
+  <div class="page">
+    <div class="rh"><span>Kamus Pajak Digital · UNTIRTA 2026</span><span class="tr">PBB, BPHTB &amp; Bea Meterai</span></div>
+    <div class="ey">Pajak Properti &amp; Dokumen</div>
+    <h1 class="ct"><span class="cn">BAB XIV</span>PBB, BPHTB &amp; Bea Meterai</h1>
+    <div class="cir gold" style="background:linear-gradient(to right,var(--gold),var(--gold) 18%,var(--border-light) 100%)"></div>
+    <h2 class="st">Pajak Bumi dan Bangunan (PBB)</h2>
+    <p>PBB adalah pajak atas kepemilikan, penguasaan, atau pemanfaatan bumi dan/atau bangunan. <strong>PBB-P2</strong> (Perdesaan &amp; Perkotaan) dikelola pemerintah kabupaten/kota, tarif maks. <strong>0,5%</strong> dari NJOP setelah dikurangi NJOPTKP.</p>
+    <div class="tw"><table><thead><tr><th>Komponen PBB</th><th>Keterangan</th></tr></thead><tbody>
+      <tr><td>NJOP</td><td>Nilai Jual Objek Pajak — ditetapkan DJP/Pemda setiap 3 tahun</td></tr>
+      <tr><td>NJOPTKP</td><td>Nilai Jual Objek Pajak Tidak Kena Pajak — pengurang NJOP</td></tr>
+      <tr><td>NJKP</td><td>Nilai Jual Kena Pajak — 20% atau 40% dari NJOP</td></tr>
+      <tr><td>SPPT PBB</td><td>Surat Pemberitahuan Pajak Terutang — dikirim setiap tahun</td></tr>
+    </tbody></table></div>
+    <h2 class="st">BPHTB — Bea Perolehan Hak atas Tanah dan Bangunan</h2>
+    <p>BPHTB adalah pajak daerah atas perolehan hak tanah/bangunan melalui jual beli, hibah, warisan, atau tukar menukar. Dikelola pemerintah kabupaten/kota.</p>
+    <div class="fbox">
+      <div class="flabel">Formula BPHTB Terutang</div>
+      <div class="ftext">BPHTB = <span>5%</span> × (NPOP − NPOPTKP)</div>
+    </div>
+    <div class="callout gold">
+      <div class="cl">Kewajiban Sebelum AJB</div>
+      <p>BPHTB <strong>wajib dilunasi sebelum AJB ditandatangani</strong> oleh PPAT. NPOPTKP ditetapkan Pemda minimal Rp 60 juta (waris/hibah keluarga sedarah) dan Rp 300 juta untuk waris langsung.</p>
+    </div>
+    <h2 class="st">Bea Meterai — UU No. 10 Tahun 2020</h2>
+    <p>UU No. 10/2020 menyederhanakan menjadi <strong>satu tarif tunggal Rp 10.000</strong> menggantikan dua tarif lama. Termasuk dokumen digital (<strong>e-Meterai</strong>) yang memiliki kode unik terverifikasi.</p>
+    <div class="tw"><table><thead><tr><th>Dokumen Terutang Bea Meterai</th></tr></thead><tbody>
+      <tr><td>Surat perjanjian, kontrak, dan MOU</td></tr>
+      <tr><td>Akta notaris dan PPAT</td></tr>
+      <tr><td>Kuitansi pembayaran di atas Rp 5.000.000</td></tr>
+      <tr><td>Dokumen transaksi surat berharga</td></tr>
+      <tr><td>Dokumen lelang dan hasil putusan pengadilan</td></tr>
+    </tbody></table></div>
+    <div class="pn">— PBB, BPHTB &amp; Bea Meterai —</div>
+  </div>
+</div>
+
+<!-- ══ GLOSARIUM ════════════════════════════════════════════════════════ -->
+<div class="section" id="s-glosarium">
+  <div class="page">
+    <div class="rh"><span>Kamus Pajak Digital · UNTIRTA 2026</span><span class="tr">Glosarium A–Z</span></div>
+    <div class="ey">Referensi Komprehensif</div>
+    <h1 class="ct"><span class="cn">Referensi</span>Glosarium Istilah Pajak A–Z</h1>
+    <div class="cir"></div>
+    <p class="lead">65+ istilah teknis dari seluruh bidang materi — pencarian real-time</p>
+    <div id="gsearch-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="gsearch" placeholder="Cari istilah… contoh: transfer pricing, BEPS, TER, BPHTB…" oninput="filterGlosarium(this.value)" autocomplete="off">
+    </div>
+    <div class="g-alpha" id="g-alpha"></div>
+    <div id="g-container"></div>
+    <div id="g-noresult">Istilah tidak ditemukan.</div>
+    <div class="pn">— Glosarium —</div>
+  </div>
+</div>
+
+<!-- ═══ FOOTER ═════════════════════════════════════════════════════════ -->
+<div class="uf">
+  <div class="ub">Kamus Pajak Digital — Media Edukasi Perpajakan</div>
+  <div class="um">D3 Administrasi Pajak — UNTIRTA 2026</div>
+  <div class="us">Referensi: UU No. 7/2021 (UU HPP) · PP No. 20/2026 jo. PP No. 55/2022 · PMK 172/2023 · PER-2/PJ/2024 · UU HKPD · UU No. 10/2020 · OECD BEPS Action Plans</div>
+</div>
+
+</div><!-- end #content -->
+
+
+  <script src="main.js"></script>
+</body>
+</html>
